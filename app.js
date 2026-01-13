@@ -26,8 +26,8 @@ const TRANSACTION_COLUMNS = [
 ];
 const REQUIRED_TRANSACTION_COLUMNS = ["id", "date", "type", "amount"];
 const CATEGORY_SHEET_RANGE =
-  process.env.GOOGLE_CATEGORY_RANGE || "'categories'!A:C";
-const CATEGORY_COLUMNS = ["id", "name", "color_hex"];
+  process.env.GOOGLE_CATEGORY_RANGE || "'categories'!A:D";
+const CATEGORY_COLUMNS = ["id", "name", "color_hex", "emoji"];
 const DEFAULT_CATEGORY = {
   id: "1",
   name: "未分類",
@@ -42,6 +42,7 @@ const DEFAULT_BUDGET = {
 const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{6})$/;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "gonsakon";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "!Nba1q2w3e4r";
+console.log(ADMIN_USERNAME, ADMIN_PASSWORD)
 const JWT_SECRET = process.env.JWT_SECRET || "change-me-secret";
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "365d";
 const API_ENDPOINTS = [
@@ -623,6 +624,8 @@ app.post("/api/categories", requireAuth, async (req, res) => {
     const colorHex =
       (req.body.color_hex || "").trim() || DEFAULT_CATEGORY.color_hex;
 
+    const emoji = (req.body.emoji || "🔖").trim();
+
     if (!name) {
       return res.status(400).json({ message: "類別名稱不得為空" });
     }
@@ -645,6 +648,7 @@ app.post("/api/categories", requireAuth, async (req, res) => {
       id: generateCategoryId(categories),
       name,
       color_hex: colorHex.toUpperCase(),
+      emoji: emoji
     };
 
     const sheets = getSheetsClient();
@@ -680,6 +684,8 @@ app.put("/api/categories/:id", requireAuth, async (req, res) => {
       (req.body.color_hex ?? found.rowData.color_hex ?? "").trim() ||
       DEFAULT_CATEGORY.color_hex;
 
+    const emoji = (req.body.emoji ?? found.rowData.emoji ?? "🔖").trim();
+
     if (!name) {
       return res.status(400).json({ message: "類別名稱不得為空" });
     }
@@ -704,6 +710,7 @@ app.put("/api/categories/:id", requireAuth, async (req, res) => {
       id,
       name,
       color_hex: colorHex.toUpperCase(),
+      emoji: emoji,
     };
 
     await updateRow("categories", found.rowIndex, CATEGORY_COLUMNS, payload);
