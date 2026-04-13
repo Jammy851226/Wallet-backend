@@ -14,7 +14,7 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
-app.options("*", (req, res) => res.sendStatus(200));
+app.options(/.*/, (req, res) => res.sendStatus(200));
 
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "https://wallet-frontend-olive.vercel.app");
