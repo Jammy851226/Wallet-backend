@@ -8,7 +8,21 @@ const { google } = require("googleapis");
 dotenv.config();
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: "https://wallet-frontend-olive.vercel.app",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
+
+app.options("*", (req, res) => res.sendStatus(200));
+
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "https://wallet-frontend-olive.vercel.app");
+  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  next();
+});
+
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
